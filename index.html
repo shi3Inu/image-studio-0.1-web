@@ -2736,7 +2736,7 @@ function autoLabel() {
     let n = el, found = '';
     for (let hop = 0; hop < 4 && n && !found; hop++, n = n.parentElement) {
       for (let q = n.previousElementSibling; q && !found; q = q.previousElementSibling)
-        if (q.matches('label,.sub') && q.textContent.trim()) found = q.textContent.trim();
+        if (q.matches('label,.sub,.globalFontLbl') && q.textContent.trim()) found = q.textContent.trim();
     }
     if (!found) found = el.getAttribute('placeholder') || '';
     if (found) { el.setAttribute('aria-label', found); el.dataset.autolabel = '1'; }
@@ -2991,7 +2991,11 @@ async function startMode(key, fromTab) {
   if (typeof hideInlineFontPopup === 'function') hideInlineFontPopup();
   // Đợi đọc xong mặc định đã lưu (nếu có) trước khi tạo phiên làm việc —
   // tránh phiên bị chốt nhầm giá trị mặc định gốc do đọc chưa kịp xong.
-  if (typeof defaultsReady !== 'undefined') { try { await defaultsReady; } catch {} }
+  // Chỉ đợi tối đa 400ms ở lần đầu; sau đó bỏ chờ để chuyển tab chế độ tức thì.
+  if (typeof defaultsReady !== 'undefined' && defaultsReady) {
+    const p = defaultsReady; defaultsReady = null;
+    try { await Promise.race([p, new Promise(r => setTimeout(r, 400))]); } catch {}
+  }
   mode = key;
   if (perfGroup(key) === 'perf') lastPerf = key;
   document.body.setAttribute('data-mode', key);
@@ -3682,10 +3686,10 @@ async function cropBanner(img, e) {   // → ImageBitmap w×e (dùng được nh
   c.getContext('2d').drawImage(img, 0, 0, w, e, 0, 0, w, e);
   return c;   // dự phòng: canvas cũng dùng được ở mọi chỗ trên
 }
-function bitmapToUrl(src) {          // blob URL JPEG của bản đã cắt (lightbox + dự phòng thumbnail) — từ bản preview ≤ 1600px cho nhẹ
+function bitmapToUrl(src) {          // blob URL JPEG (hoặc WebP nếu ảnh có nền trong suốt) của bản đã cắt — từ bản preview ≤ 1600px cho nhẹ
   const c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
   c.getContext('2d').drawImage(src, 0, 0);
-  return new Promise(res => c.toBlob(b => res(b ? URL.createObjectURL(b) : ''), 'image/jpeg', .92));
+  return new Promise(res => c.toBlob(b => res(b ? URL.createObjectURL(b) : ''), hasAlpha(src) ? 'image/webp' : 'image/jpeg', .92));
 }
 /* Dựng bản đã cắt đầy đủ: ảnh cắt + preview + thumbnail + tint + url (lightbox) */
 async function makeCroppedVersion(orig, e) {
@@ -6919,13 +6923,35 @@ const canPickFontDir = typeof window.showDirectoryPicker === 'function';
 const fontFileMap = {};   // family -> ten file da luu (chi dung khi hasNative)
 const fontDirFiles = {};  // family -> ten file trong thu muc da lien ket (chi dung khi co fontDirHandle)
 let fontDirHandle = null; // FileSystemDirectoryHandle dang lien ket (neu co)
-function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open(DB_NAME,4);
-  r.onupgradeneeded=()=>{const db=r.result;
-    if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE);
-    if (!db.objectStoreNames.contains(META)) db.createObjectStore(META);
-    if (!db.objectStoreNames.contains(DEFAULTS_META)) db.createObjectStore(DEFAULTS_META);
-    if (!db.objectStoreNames.contains(STORE_WM)) db.createObjectStore(STORE_WM);};
-  r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
+let _dbPromise = null;
+function openDB(){
+  if (_dbPromise) return _dbPromise;
+  _dbPromise = new Promise((res,rej)=>{
+    let done = false;
+    const fail = err => { if (done) return; done = true; _dbPromise = null; rej(err); };
+    const timer = setTimeout(() => fail(new Error('IndexedDB open timeout')), 1500);
+    try {
+      const r=indexedDB.open(DB_NAME,4);
+      r.onupgradeneeded=()=>{const db=r.result;
+        if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE);
+        if (!db.objectStoreNames.contains(META)) db.createObjectStore(META);
+        if (!db.objectStoreNames.contains(DEFAULTS_META)) db.createObjectStore(DEFAULTS_META);
+        if (!db.objectStoreNames.contains(STORE_WM)) db.createObjectStore(STORE_WM);};
+      r.onsuccess=()=>{
+        clearTimeout(timer);
+        const db=r.result;
+        db.onversionchange=()=>{db.close();_dbPromise=null;};
+        db.onclose=()=>{_dbPromise=null;};
+        if (done) { db.close(); return; }
+        done = true;
+        res(db);
+      };
+      r.onerror=()=>{ clearTimeout(timer); fail(r.error); };
+      r.onblocked=()=>{ clearTimeout(timer); fail(new Error('IndexedDB blocked')); };
+    } catch (err) { clearTimeout(timer); fail(err); }
+  });
+  return _dbPromise;
+}
 async function dbPut(k,v,store=STORE){const db=await openDB();return new Promise((res,rej)=>{const tx=db.transaction(store,'readwrite');
   tx.objectStore(store).put(v,k);tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});}
 async function dbGet(k,store=STORE){const db=await openDB();return new Promise((res,rej)=>{const tx=db.transaction(store,'readonly');
@@ -7438,7 +7464,7 @@ $('resetDefaultsBtn').onclick = async () => {
    ở dưới kịp ghi đè lên MODES[key].defaults/.presets — khiến cảm giác như
    "lưu mặc định xong mà mở lại vẫn không thấy". */
 let defaultsReady = (async () => {
-  try {
+  const loadDefaults = async () => {
     let loadedFrom = '';
     if (canPickFile) {
       const saved = await dbGet('defaultsFileHandle', 'defaultsMeta').catch(() => null);
@@ -7465,7 +7491,9 @@ let defaultsReady = (async () => {
         applyGlobalDefault(all._global || all._shadow); // _shadow: dữ liệu cũ lưu trước khi mở rộng phạm vi
       }
     }
-  } catch {}
+  };
+  try { await Promise.race([loadDefaults(), new Promise(r => setTimeout(r, 1200))]); } catch {}
+  defaultsReady = null;
   // Các control dùng chung (mờ/tối nền, hiện ảnh chụp màn hình, chia sẻ ảnh
   // nền, định dạng xuất ảnh...) có thể đã hiện trên màn hình TRƯỚC KHI việc
   // đọc mặc định ở trên kịp xong — vẽ lại 1 lần cho khớp giá trị vừa nạp.
@@ -8114,23 +8142,68 @@ function withShadow(drawShape, excludeRects, bounds) {
   ctx.restore();
   if (scaled) drawShape(false);  // lượt trên chỉ để lại bóng (thân nằm ngoài canvas) → tô thân màu ở chỗ cũ
 }
-function roundRectPath(x, y, w, h, r) {
-  ctx.beginPath();
-  rrSub(x, y, w, h, r);
+function roundRectPath(x, y, w, h, r, c = ctx) {
+  c.beginPath();
+  rrSub(x, y, w, h, r, c);
 }
 /* Như roundRectPath nhưng KHÔNG beginPath — nối thêm 1 đường bo vào path hiện tại (P36: cắt 'evenodd' để loại viên tên khỏi khối chipset). */
-function rrSub(x, y, w, h, r) {
+function rrSub(x, y, w, h, r, c = ctx) {
   const rr = typeof r === 'number' ? { tl:r, tr:r, br:r, bl:r } : r;
-  ctx.moveTo(x + rr.tl, y);
-  ctx.lineTo(x + w - rr.tr, y);
-  ctx.arcTo(x + w, y, x + w, y + rr.tr, rr.tr);
-  ctx.lineTo(x + w, y + h - rr.br);
-  ctx.arcTo(x + w, y + h, x + w - rr.br, y + h, rr.br);
-  ctx.lineTo(x + rr.bl, y + h);
-  ctx.arcTo(x, y + h, x, y + h - rr.bl, rr.bl);
-  ctx.lineTo(x, y + rr.tl);
-  ctx.arcTo(x, y, x + rr.tl, y, rr.tl);
-  ctx.closePath();
+  c.moveTo(x + rr.tl, y);
+  c.lineTo(x + w - rr.tr, y);
+  c.arcTo(x + w, y, x + w, y + rr.tr, rr.tr);
+  c.lineTo(x + w, y + h - rr.br);
+  c.arcTo(x + w, y + h, x + w - rr.br, y + h, rr.br);
+  c.lineTo(x + rr.bl, y + h);
+  c.arcTo(x, y + h, x, y + h - rr.bl, rr.bl);
+  c.lineTo(x, y + rr.tl);
+  c.arcTo(x, y, x + rr.tl, y, rr.tl);
+  c.closePath();
+}
+
+const shotClipCv = document.createElement('canvas');
+const shotClipCx = shotClipCv.getContext('2d');
+function renderShotClipped(src, x, y, w, h, rad) {
+  ctx.save(); roundRectPath(x, y, w, h, rad); ctx.clip();
+  ctx.drawImage(src, x, y, w, h); ctx.restore();
+}
+/* Vẽ ảnh shot kèm đổ bóng (nếu bật #shOn). Ảnh đục: tô khối #000000 để đổ bóng rồi clip vẽ ảnh đè lên (giữ nguyên pixel-exact với baseline).
+   Ảnh có kênh alpha trong suốt (PNG không nền): KHÔNG tô #000000 phía sau, vẽ trực tiếp ảnh (hoặc bản đã bo góc trên canvas phụ) qua withShadow để giữ nền trong suốt và bóng ôm theo hình thực. */
+function drawShot(img, x, y, w, h, rad = 0, opts = {}) {
+  const src = pvImg(img);
+  const paintRaw = () => {
+    if (rad > 0) renderShotClipped(src, x, y, w, h, rad);
+    else if (opts.clipFrame) {
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
+      ctx.drawImage(src, x, y, w, h); ctx.restore();
+    } else ctx.drawImage(src, x, y, w, h);
+  };
+  if (!($('shOn') && $('shOn').checked && !opts.noShadow)) { paintRaw(); return; }
+  if (!hasAlpha(img)) {
+    withShadow(() => {
+      ctx.fillStyle = '#000000';
+      if (rad > 0) { roundRectPath(x, y, w, h, rad); ctx.fill(); }
+      else ctx.fillRect(x, y, w, h);
+    }, null, { x, y, w, h });
+    paintRaw();
+    return;
+  }
+  let drawSrc = src;
+  if (rad > 0) {
+    const pw = Math.max(1, Math.round(w * SS)), ph = Math.max(1, Math.round(h * SS));
+    if (shotClipCv.width !== pw || shotClipCv.height !== ph) { shotClipCv.width = pw; shotClipCv.height = ph; }
+    else shotClipCx.clearRect(0, 0, pw, ph);
+    shotClipCx.save();
+    shotClipCx.scale(pw / w, ph / h);
+    shotClipCx.imageSmoothingEnabled = true;
+    shotClipCx.imageSmoothingQuality = ctx.imageSmoothingQuality || 'high';
+    roundRectPath(0, 0, w, h, rad, shotClipCx);
+    shotClipCx.clip();
+    shotClipCx.drawImage(src, 0, 0, w, h);
+    shotClipCx.restore();
+    drawSrc = shotClipCv;
+  }
+  withShadow(() => { ctx.drawImage(drawSrc, x, y, w, h); }, null, { x, y, w, h });
 }
 
 const fontCSS =(o, fam) => `${o.i ? 'italic ' : ''}${o.b ? 700 : 400} ${o.size}px ${fam ? `"${fam}", ${SYS}` : SYS}`;
@@ -8333,16 +8406,7 @@ function drawRow(box) {
     if ($('showShots').checked) {
       const rad = full ? 0 : imgRad;
       markShot(b.si, b.x, b.y, b.w, b.h, rad);
-      // Đổ bóng cho cả ảnh chụp màn hình theo mục Hiệu ứng/Đổ bóng
-      if ($('shOn') && $('shOn').checked) {
-        withShadow(() => {
-          ctx.fillStyle = '#000000';
-          roundRectPath(b.x, b.y, b.w, b.h, rad);
-          ctx.fill();
-        }, null, { x: b.x, y: b.y, w: b.w, h: b.h });
-      }
-      ctx.save(); roundRectPath(b.x, b.y, b.w, b.h, rad); ctx.clip();
-      ctx.drawImage(pvImg(b.s.img), b.x, b.y, b.w, b.h); ctx.restore();
+      drawShot(b.s.img, b.x, b.y, b.w, b.h, rad);
     }
   });
 
@@ -8454,15 +8518,7 @@ function drawSplit(box) {
   if ($('showShots').checked) {
     const sw = Math.min(w, W);
     markShot(0, 0, 0, sw, h, 0);
-    if ($('shOn') && $('shOn').checked && sw < W) {
-      withShadow(() => {
-        ctx.fillStyle = '#000000';
-        ctx.fillRect(0, 0, sw, h);
-      }, null, { x: 0, y: 0, w: sw, h });
-    }
-    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
-    ctx.drawImage(pvImg(s.img), 0, 0, w, h);
-    ctx.restore();
+    drawShot(s.img, 0, 0, w, h, 0, { noShadow: sw >= W, clipFrame: true });
   }
 
   const h1 = Math.round(s.devSize * 2.2), h2 = Math.round(s.chipSize * 2.2), gap = 20;
@@ -8584,13 +8640,7 @@ function drawCompare(box) {
     imgRects.push(rect);
     if ($('showShots').checked) {
       markShot(i, rect.x, rect.y, rect.w, rect.h, 0);
-      if ($('shOn') && $('shOn').checked) {
-        withShadow(() => {
-          ctx.fillStyle = '#000000';
-          ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
-        }, null, { x: rect.x, y: rect.y, w: rect.w, h: rect.h });
-      }
-      ctx.drawImage(pvImg(shots[i].img), rect.x, rect.y, rect.w, rect.h);
+      drawShot(shots[i].img, rect.x, rect.y, rect.w, rect.h, 0);
     }
     cx += sz.w + gap;
   });
@@ -8711,21 +8761,45 @@ function drawCompare(box) {
    ảnh về 48×48 rồi đọc vành ngoài 3px (đủ đại diện, rẻ hơn đọc ảnh gốc).
    Cache theo ảnh vì draw() chạy liên tục khi kéo thanh trượt. */
 const edgeTintCache = new WeakMap();
+const topTintCache = new WeakMap();
+const hasAlphaCache = new WeakMap();
 const edgeCv = document.createElement('canvas'); edgeCv.width = 48; edgeCv.height = 48;
 const edgeCtx = edgeCv.getContext('2d', { willReadFrequently: true });
+function sampleImg48(img) {
+  const N = 48;
+  edgeCtx.clearRect(0, 0, N, N); edgeCtx.drawImage(img, 0, 0, N, N);
+  return edgeCtx.getImageData(0, 0, N, N).data;
+}
+function hasAlpha(img) {
+  if (!img || !img.width || !img.height) return false;
+  if (hasAlphaCache.has(img)) return hasAlphaCache.get(img);
+  let alpha = false;
+  try {
+    const d = sampleImg48(img);
+    for (let i = 3; i < d.length; i += 4) if (d[i] < 254) { alpha = true; break; }
+  } catch {}
+  hasAlphaCache.set(img, alpha);
+  return alpha;
+}
+function avgTint(d, pred) {
+  let r = 0, g = 0, b = 0, w = 0;
+  for (let i = 0; i < d.length; i += 4) {
+    if (pred && !pred(i >> 2)) continue;
+    const a = d[i + 3];
+    if (!a) continue;
+    const wt = a / 255;
+    r += d[i] * wt; g += d[i + 1] * wt; b += d[i + 2] * wt; w += wt;
+  }
+  return w > 0 ? [r / w, g / w, b / w].map(Math.round) : null;
+}
 function edgeTint(img) {
   if (edgeTintCache.has(img)) return edgeTintCache.get(img);
   const N = 48, band = 3;
-  edgeCtx.clearRect(0, 0, N, N); edgeCtx.drawImage(img, 0, 0, N, N);
   let rgb = [128, 128, 128];
   try {
-    const d = edgeCtx.getImageData(0, 0, N, N).data;
-    let r = 0, g = 0, b = 0, n = 0;
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-      if (x >= band && x < N - band && y >= band && y < N - band) continue;
-      const i = (y * N + x) * 4; r += d[i]; g += d[i + 1]; b += d[i + 2]; n++;
-    }
-    rgb = [r / n, g / n, b / n].map(Math.round);
+    const d = sampleImg48(img);
+    rgb = avgTint(d, p => { const x = p % N, y = (p / N) | 0; return x < band || x >= N - band || y < band || y >= N - band; })
+      || avgTint(d) || rgb;
   } catch {}                    // canvas bị "bẩn" (ảnh khác nguồn) → dùng xám trung tính
   edgeTintCache.set(img, rgb);
   return rgb;
@@ -8743,18 +8817,13 @@ function edgeTint(img) {
      icon mặt trời/trăng như banner cũ nên chữ luôn đủ tương phản, dù ảnh
      bên dưới sáng hay tối. Độ mờ / độ đục tint / độ đậm lớp phủ chỉnh ở khối "Banner kính
      mờ" (BANNER_GLASS_KEYS, lưu theo S().layout). */
-const topTintCache = new WeakMap();
 function topTint(img) {                               // màu trung bình ~18% phía trên của ảnh
   if (topTintCache.has(img)) return topTintCache.get(img);
   const N = 48, rows = 9;
-  edgeCtx.clearRect(0, 0, N, N); edgeCtx.drawImage(img, 0, 0, N, N);
   let rgb = [128, 128, 128];
   try {
-    const d = edgeCtx.getImageData(0, 0, N, rows).data;
-    let r = 0, g = 0, b = 0;
-    for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; }
-    const n = d.length / 4;
-    rgb = [r / n, g / n, b / n].map(Math.round);
+    const d = sampleImg48(img);
+    rgb = avgTint(d, p => ((p / N) | 0) < rows) || avgTint(d) || rgb;
   } catch {}
   topTintCache.set(img, rgb);
   return rgb;
