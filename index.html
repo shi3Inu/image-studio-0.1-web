@@ -150,9 +150,9 @@ const BUNDLED_FONTS = [{"family":"IBM Plex Sans","desc":{"weight":"100 700","str
   h1 .verTag{font-weight:500;color:var(--text-2)}
   header .spec{font-size:var(--fs-footnote);color:var(--text-2);line-height:1;white-space:nowrap;letter-spacing:var(--ls-footnote)}
   @media (max-width:1100px){header .spec{display:none}}
-  /* Tab chế độ: Segmented Pill trung tính — bo ngoài (r-md) = bo trong (r-md − 4px) + đệm 3px + viền 1px; chấm 6px đổi sang màu nhấn khi chọn */
-  .modeRow{display:flex;gap:2px;align-items:center;padding:3px;border-radius:var(--r-md);background:var(--bg);border:1px solid var(--border-ctl)}
-  .modeBtn{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:calc(var(--r-md) - 4px);border:0;background:transparent;color:var(--text-2);
+  /* Tab chế độ: Segmented Pill trung tính — cao 32px thẳng hàng .pickBtn, bo ngoài (r-md = 10px) = bo trong (r-md − 4px = 6px) + đệm 3px + viền 1px; chấm 6px đổi sang màu nhấn khi chọn */
+  .modeRow{display:flex;gap:2px;align-items:center;height:32px;padding:3px;border-radius:var(--r-md);background:var(--bg);border:1px solid var(--separator)}
+  .modeBtn{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 11px;border-radius:calc(var(--r-md) - 4px);border:0;background:transparent;color:var(--text-2);
     font-size:var(--fs-footnote);font-weight:600;line-height:1;letter-spacing:var(--ls-footnote);cursor:pointer;white-space:nowrap;
     transition:background-color var(--dur-fast) ease,color var(--dur-fast) ease,box-shadow var(--dur-fast) ease}
   .modeBtn::before{content:'';width:6px;height:6px;border-radius:50%;flex:none;background:transparent;transition:background-color var(--dur-fast) ease}
@@ -212,17 +212,24 @@ const BUNDLED_FONTS = [{"family":"IBM Plex Sans","desc":{"weight":"100 700","str
   .modeCam:has(.modeHit:focus-visible){outline:2px solid var(--blue);outline-offset:2px}
   .modeHit:focus-visible{outline:none}
   .modeArt .half{flex:1;height:100%;display:flex;flex-direction:column;gap:5px;min-width:0;transition:opacity var(--dur-fast) ease}
-  .modeArt .half .bn{height:15%;flex:none;opacity:.5}
-  .modeArt .half .pair{flex:1;display:flex;gap:5px}.modeArt .half .pair i{flex:1}
+  .modeArt .frm .bn{height:12%;flex:none;display:flex;align-items:center;justify-content:flex-start}
+  .modeArt .frm .bn i{width:58%;height:4px;border-radius:2px;opacity:.85}
+  .modeArt .frm .pair{flex:1;display:flex;gap:5px}.modeArt .frm .pair i{flex:1}
   .modeArt .frm{flex:1;display:flex;flex-direction:column;gap:5px;padding:5px;border-radius:var(--r-xs);background:color-mix(in srgb, var(--on-accent) 28%, transparent)}
   .modeArt .frm .ph{flex:1}
   .modeArt .frm .cap{height:12%;flex:none;display:flex;justify-content:space-between;align-items:center}
   .modeArt .frm .cap i{height:4px;border-radius:2px;opacity:.85}
   .modeCam:has(.modeChip[data-vm=compare]:is(:hover,:focus-visible)) .half[data-half=single],
   .modeCam:has(.modeChip[data-vm=single]:is(:hover,:focus-visible)) .half[data-half=compare]{opacity:.3}
-  /* P48: thẻ "Hiệu năng" — nửa trái Benchmark (3 thanh điểm), nửa phải Gaming (đường FPS); rê chip nào thì nửa kia mờ đi */
-  .modeArt .half .bars{flex:1;display:flex;flex-direction:column;justify-content:center;gap:7px}.modeArt .half .bars i{height:14px}
-  .modeArt .half svg{flex:1;min-height:0;width:100%;color:var(--on-accent);fill:currentColor;opacity:.92}
+  /* P48/P54: thẻ "Hiệu năng" — nửa trái Benchmark (khung .frm gồm 3 cột screenshot + 3 dải mảnh ngắn đối xứng), nửa phải Gaming (layer nền .frm + ảnh FPS + 2 dải mảnh); rê chip nào thì nửa kia mờ đi */
+  .modeArt .frm .cols{flex:1;display:flex;gap:4px}.modeArt .frm .cols i{flex:1}
+  .modeArt .frm .pills{height:12%;flex:none;display:flex;gap:4px;align-items:center}
+  .modeArt .frm .pills span{flex:1;display:flex;justify-content:center}
+  .modeArt .frm .pills i{width:76%;height:4px;border-radius:2px;opacity:.85}
+  .modeArt .frm.gFrm{flex-direction:row;align-items:stretch;gap:5px}
+  .modeArt .frm.gFrm .gShot{flex:1;height:100%}
+  .modeArt .frm.gFrm .gPills{flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:0 2px}
+  .modeArt .frm.gFrm .gPills i{width:100%;height:4px;border-radius:2px;opacity:.85}
   .modeCam:has(.modeChip[data-pk=bench]:is(:hover,:focus-visible)) .half[data-half=game],
   .modeCam:has(.modeChip[data-pk=game]:is(:hover,:focus-visible)) .half[data-half=bench]{opacity:.3}
   .modeChips{display:flex;gap:8px;margin-top:12px;position:relative;z-index:2}
@@ -276,12 +283,6 @@ const BUNDLED_FONTS = [{"family":"IBM Plex Sans","desc":{"weight":"100 700","str
   #inlineFontPopup .ifpDragHint[hidden]{display:none}
   #inlineFontPopup .ifpDragHint svg{width:16px;height:16px;color:var(--accent);flex:none;animation:shotHintMove 1.4s ease-in-out infinite}
   @keyframes shotHintMove{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
-  .globalFontRow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 10px;padding:8px 10px;background:var(--fill);border-radius:var(--r-sm);box-shadow:inset 0 0 0 1px var(--separator)}
-  .globalFontLbl{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--text);white-space:nowrap}
-  .globalFontLbl svg{width:14px;height:14px;color:var(--accent);flex:none}
-  #projectFontComboWrap{flex:1;min-width:0;max-width:180px}
-  #projectFontComboWrap .fontCombo{height:30px;width:100%;border-radius:var(--r-xs)}
-  #projectFontComboWrap .fontCombo .fcText{font-size:var(--fs-footnote);letter-spacing:var(--ls-footnote)}
   #shotDrop{position:absolute;box-sizing:border-box;border:2px dashed var(--accent);background:color-mix(in srgb, var(--accent) 18%, transparent);box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)}
   canvas.draggingShot{cursor:grabbing}
   .devRow{display:flex;gap:6px}
@@ -520,10 +521,11 @@ const BUNDLED_FONTS = [{"family":"IBM Plex Sans","desc":{"weight":"100 700","str
   details.sec[open]:not(.closing) > summary::after{transform:rotate(180deg)}
   /* Tiêu đề chiếm hết chỗ trống, nhờ đó công tắc và mũi tên luôn dính mép phải */
   .secName{flex:1;min-width:0}
-  details.sec .body{padding:14px 12px 13px}
+  details.sec .body{padding:14px 12px 12px}
   summary .badge{margin-left:8px;font-weight:600;text-transform:none;letter-spacing:0;opacity:.75;font-size:var(--fs-caption)}
 
   .card{border:0;border-radius:max(var(--r-xs), calc(var(--r-panel) - 12px));padding:10px;margin-bottom:9px;background:var(--surface-2)}
+  .card:last-child{margin-bottom:0}
   .card.warn{border-color:var(--orange);background:var(--warn-bg);border:1px solid var(--orange)}
   .card h4,.card summary{margin:0 0 8px;font-size:var(--fs-title3);color:var(--text);
     display:flex;justify-content:space-between;align-items:center;gap:8px;letter-spacing:var(--ls-title3)}
@@ -593,7 +595,7 @@ const BUNDLED_FONTS = [{"family":"IBM Plex Sans","desc":{"weight":"100 700","str
   .navbar .name.clickable{cursor:pointer;border-radius:var(--r-sm);padding:4px 6px;box-sizing:border-box;transition:background var(--dur-fast) ease,color var(--dur-fast) ease}
   .navbar .name.clickable:hover{background:var(--fill);color:var(--text)}
 
-  .drop{border:1.5px dashed var(--border-ctl);border-radius:var(--r-md);background:var(--field);padding:14px 12px;text-align:center;cursor:pointer;transition:border-color var(--dur-fast) ease,background var(--dur-fast) ease}
+  .drop{border:1.5px dashed var(--border-ctl);border-radius:max(var(--r-xs),calc(var(--r-panel) - 12px));background:var(--field);padding:14px 12px;text-align:center;cursor:pointer;transition:border-color var(--dur-fast) ease,background var(--dur-fast) ease}
   .drop:hover{border-color:var(--text)}
   .drop.over{border-color:var(--blue);background:var(--drop-bg)}
   .drop .big{font-size:var(--fs-body);font-weight:600;letter-spacing:var(--ls-body)}
@@ -1197,7 +1199,7 @@ const BUNDLED_FONTS = [{"family":"IBM Plex Sans","desc":{"weight":"100 700","str
   .viewSeg.seg4 button{font-size:var(--fs-footnote);padding:7px 2px}
   .viewSeg.none::before{opacity:0}   /* giá trị tự nhập không trùng ô gợi ý nào: không ô nào được tô */
   #expLongQuick{margin-bottom:6px}
-  .expNote{font-size:var(--fs-footnote);color:var(--text-2);margin:-2px 0 8px;letter-spacing:var(--ls-footnote)}
+  .expNote{font-size:var(--fs-footnote);color:var(--text-2);margin:8px 0 0;letter-spacing:var(--ls-footnote)}
   .expEst{min-height:20px;margin:6px 0 10px;font-size:var(--fs-footnote);font-weight:600;color:var(--text);letter-spacing:var(--ls-footnote);font-variant-numeric:tabular-nums}
   .expEst.calc{color:var(--text-2);font-weight:400}
   /* ===== Thẻ ảnh Đánh giá lẻ (P29): nút áp dụng định dạng tách 9/1 + ô tiêu cự chỉnh tay ===== */
@@ -1264,8 +1266,10 @@ const BUNDLED_FONTS = [{"family":"IBM Plex Sans","desc":{"weight":"100 700","str
   .panelHead .vmCard svg{width:28px;height:20px}
   .panelHead .vmCard .vmS,.panelHead #battKindSeg .vmCard .vmS,.panelHead #perfKindSeg .vmCard .vmS{display:none}   /* P53: kèm selector ID để thắng #battKindSeg/#perfKindSeg .vmCard .vmS */
   .panelHead .vmCard .vmT{font-size:var(--fs-body);letter-spacing:var(--ls-body)}
-  .panelHead .vmCard .vmCheck{top:4px;right:6px}
-  .panelHead #battKindSeg .vmCard,.panelHead #perfKindSeg .vmCard{padding:0 22px 0 10px}
+  .panelHead .vmCard .vmTxt{flex:1}
+  .panelHead .vmCard .vmCheck{position:static;margin-left:auto;flex:none;width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.22);display:none;align-items:center;justify-content:center;font-size:11px;line-height:1}
+  .panelHead .vmCard.on .vmCheck{display:inline-flex}
+  .panelHead #battKindSeg .vmCard,.panelHead #perfKindSeg .vmCard{padding:0 10px}
   .panelTabs{display:flex;height:34px;margin:0 -8px;padding:0 8px;gap:2px;border-bottom:1px solid var(--separator)}
   .panelTabs [role=tab]{position:relative;flex:1;height:34px;padding:0 8px;border:0;border-radius:var(--r-xs) var(--r-xs) 0 0;background:transparent;color:var(--text-2);
     font-size:var(--fs-body);font-weight:600;letter-spacing:var(--ls-body);transition:color var(--dur-fast) ease,background-color var(--dur-fast) ease}
@@ -1321,11 +1325,9 @@ const BUNDLED_FONTS = [{"family":"IBM Plex Sans","desc":{"weight":"100 700","str
   .modeKicker{font-size:var(--fs-footnote);font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text-2);margin-bottom:-14px}
   .modeArt{aspect-ratio:16/9;background:var(--surface-2);border:1px solid var(--separator);opacity:1;transition:border-color var(--dur-fast) ease}
   .modeArt i{background:color-mix(in srgb, var(--text) 26%, transparent);transition:background-color var(--dur-fast) ease}
-  .modeArt .half svg{color:var(--text-2)}
   .modeArt .frm{background:color-mix(in srgb, var(--text) 8%, transparent)}
   .mode:hover .modeArt{border-color:var(--accent)}
   .mode:hover .modeArt i{background:color-mix(in srgb, var(--accent) 55%, transparent)}
-  .mode:hover .modeArt .half svg{color:var(--accent)}
   .modeChip:hover{background:var(--separator)}
   .modeChip.last{color:var(--chip-c);box-shadow:inset 0 0 0 1px var(--chip-c)}
 </style>
@@ -1342,8 +1344,8 @@ const BUNDLED_FONTS = [{"family":"IBM Plex Sans","desc":{"weight":"100 700","str
     <div class="mode modeCam" data-mode="perf">
       <button type="button" class="modeHit" id="perfHit"></button>
       <div class="modeArt">
-        <div class="half" data-half="bench"><div class="bars"><i style="width:100%"></i><i style="width:72%"></i><i style="width:46%"></i></div></div>
-        <div class="half" data-half="game"><svg viewBox="0 0 40 28" aria-hidden="true" preserveAspectRatio="xMidYMid meet"><path d="M5 24l7-9 6 4 8-12 8 5v12z" opacity=".3"/><path d="M5 24l7-9 6 4 8-12 8 5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="half" data-half="bench"><div class="frm"><div class="cols"><i></i><i></i><i></i></div><div class="pills"><span><i></i></span><span><i></i></span><span><i></i></span></div></div></div>
+        <div class="half" data-half="game"><div class="frm gFrm"><i class="gShot"></i><div class="gPills"><i></i><i></i></div></div></div>
       </div>
       <div class="modeTxt"><b data-t="perfName"></b><span data-t="perfDesc"></span></div>
       <div class="modeChips">
@@ -1361,7 +1363,7 @@ const BUNDLED_FONTS = [{"family":"IBM Plex Sans","desc":{"weight":"100 700","str
       <button type="button" class="modeHit" id="camHit"></button>
       <div class="modeArt">
         <div class="half" data-half="single"><div class="frm"><i class="ph"></i><div class="cap"><i style="width:55%"></i><i style="width:28%"></i></div></div></div>
-        <div class="half" data-half="compare"><i class="bn"></i><div class="pair"><i></i><i></i></div></div>
+        <div class="half" data-half="compare"><div class="frm"><div class="bn"><i></i></div><div class="pair"><i></i><i></i></div></div></div>
       </div>
       <div class="modeTxt"><b data-t="cameraName"></b><span data-t="cameraDesc"></span></div>
       <div class="modeChips">
@@ -1534,6 +1536,40 @@ const BUNDLED_FONTS = [{"family":"IBM Plex Sans","desc":{"weight":"100 700","str
     </div>
     <div class="panelScroll" id="panelScroll" role="tabpanel" aria-labelledby="ptab_content">
     <!-- ===== Tab "Nội dung" ===== -->
+    <details class="sec ptContent" id="secBg" open>
+      <summary><span class="secIco" aria-hidden="true"><svg class="lucide lucide-images" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 11-1.296-1.296a2.4 2.4 0 0 0-3.408 0L11 16" /><path d="M4 8a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2" /><circle cx="13" cy="7" r="1" fill="currentColor" /><rect x="8" y="2" width="14" height="14" rx="2" /></svg></span><span class="secName" data-t="bgPool"></span><span class="badge" id="bgBadge"></span></summary>
+      <div class="body">
+        <div class="drop dropBox" id="dropBg">
+          <div class="dropEmpty">
+            <div class="big" data-t="bgDrop"></div>
+            <div class="hint" data-t="orClick"></div>
+          </div>
+          <div class="bgGrid" id="bgGrid"></div>
+          <input type="file" id="bg" accept="image/*,.heic,.heif" multiple>
+        </div>
+        <div class="tgRow" style="margin-top:12px">
+          <span class="tgText" data-t="bgShare"></span>
+          <input type="checkbox" id="bgShared" checked>
+          <label for="bgShared" class="switch"></label>
+        </div>
+        <div class="tgRow">
+          <span class="tgText" data-t="shuffle"></span>
+          <input type="checkbox" id="shuffleBg">
+          <label for="shuffleBg" class="switch"></label>
+        </div>
+        <!-- P36: ảnh nền CỦA TỪNG Ô (b.bgIdx) — trước đây nằm trong #boxPanel; nhãn/danh sách do syncBoxBg() cập nhật. Camera · So sánh: ẩn. -->
+        <div id="boxBgRow" style="margin-bottom:10px">
+          <label id="boxBgLbl" for="boxBg"></label>
+          <select id="boxBg"></select>
+        </div>
+        <label data-t="bgBlur" for="blur"></label>
+        <div class="sl"><input type="range" id="blur" min="0" max="60" value="14">
+          <div class="num"><input type="number" id="blurN" min="0" max="60" value="14"></div><span class="unit">px</span></div>
+        <label data-t="bgDim" for="dim"></label>
+        <div class="sl"><input type="range" id="dim" min="0" max="70" value="18">
+          <div class="num"><input type="number" id="dimN" min="0" max="70" value="18"></div><span class="unit">%</span></div>
+      </div>
+    </details>
     <details class="sec ptContent" id="boxesSec" open>
       <summary><span class="secIco" aria-hidden="true"><svg class="lucide lucide-camera icoMode icoCamera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z" /><circle cx="12" cy="13" r="3" /></svg><svg class="lucide lucide-gauge icoMode icoBench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 14 4-4" /><path d="M3.34 19a10 10 0 1 1 17.32 0" /></svg><svg class="lucide lucide-gamepad-2 icoMode icoGame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="6" x2="10" y1="11" y2="11" /><line x1="8" x2="8" y1="9" y2="13" /><line x1="15" x2="15.01" y1="12" y2="12" /><line x1="18" x2="18.01" y1="10" y2="10" /><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z" /></svg><svg class="lucide lucide-battery-charging icoMode icoBatt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11 7-3 5h4l-3 5" /><path d="M14.856 6H16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.935" /><path d="M22 14v-4" /><path d="M5.14 18H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2.936" /></svg></span><span class="secName" data-t="boxesSec"></span>
         <span class="tgWrap" id="hideShotsWrap" title="">
@@ -1558,7 +1594,7 @@ const BUNDLED_FONTS = [{"family":"IBM Plex Sans","desc":{"weight":"100 700","str
       </div>
     </details>
 
-    <!-- ===== Tab "Giao diện" — mỗi lúc chỉ hiện các khối hợp với chế độ/loại bài (syncViewModeUI): Camera · Đánh giá lẻ = Khung ảnh + Lưới; Camera · So sánh = Banner + Thư viện nền + Lưới; Hiệu năng / Pin & Sạc = Bố cục + Hiệu ứng + Thư viện nền + Lưới ===== -->
+    <!-- ===== Tab "Giao diện" — mỗi lúc chỉ hiện các khối hợp với chế độ/loại bài (syncViewModeUI): Camera · Đánh giá lẻ = Khung ảnh + Lưới; Camera · So sánh = Banner + Lưới; Hiệu năng / Pin & Sạc = Bố cục + Hiệu ứng + Lưới ===== -->
     <details class="sec ptStyle" id="secLayout" open>
       <summary><span class="secIco" aria-hidden="true"><svg class="lucide lucide-layout-template" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="7" x="3" y="3" rx="1"/><rect width="9" height="7" x="3" y="14" rx="1"/><rect width="5" height="7" x="16" y="14" rx="1"/></svg></span><span class="secName" data-t="secLayoutT"></span></summary>
       <div class="body">
@@ -1776,40 +1812,6 @@ const BUNDLED_FONTS = [{"family":"IBM Plex Sans","desc":{"weight":"100 700","str
         </details>
       </div>
     </details>
-    <details class="sec ptStyle" id="secBg" open>
-      <summary><span class="secIco" aria-hidden="true"><svg class="lucide lucide-images" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 11-1.296-1.296a2.4 2.4 0 0 0-3.408 0L11 16" /><path d="M4 8a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2" /><circle cx="13" cy="7" r="1" fill="currentColor" /><rect x="8" y="2" width="14" height="14" rx="2" /></svg></span><span class="secName" data-t="bgPool"></span><span class="badge" id="bgBadge"></span></summary>
-      <div class="body">
-        <div class="drop dropBox" id="dropBg">
-          <div class="dropEmpty">
-            <div class="big" data-t="bgDrop"></div>
-            <div class="hint" data-t="orClick"></div>
-          </div>
-          <div class="bgGrid" id="bgGrid"></div>
-          <input type="file" id="bg" accept="image/*,.heic,.heif" multiple>
-        </div>
-        <div class="tgRow" style="margin-top:12px">
-          <span class="tgText" data-t="bgShare"></span>
-          <input type="checkbox" id="bgShared" checked>
-          <label for="bgShared" class="switch"></label>
-        </div>
-        <div class="tgRow">
-          <span class="tgText" data-t="shuffle"></span>
-          <input type="checkbox" id="shuffleBg">
-          <label for="shuffleBg" class="switch"></label>
-        </div>
-        <!-- P36: ảnh nền CỦA TỪNG Ô (b.bgIdx) — trước đây nằm trong #boxPanel; nhãn/danh sách do syncBoxBg() cập nhật. Camera · So sánh: ẩn. -->
-        <div id="boxBgRow" style="margin-bottom:10px">
-          <label id="boxBgLbl" for="boxBg"></label>
-          <select id="boxBg"></select>
-        </div>
-        <label data-t="bgBlur" for="blur"></label>
-        <div class="sl"><input type="range" id="blur" min="0" max="60" value="14">
-          <div class="num"><input type="number" id="blurN" min="0" max="60" value="14"></div><span class="unit">px</span></div>
-        <label data-t="bgDim" for="dim"></label>
-        <div class="sl"><input type="range" id="dim" min="0" max="70" value="18">
-          <div class="num"><input type="number" id="dimN" min="0" max="70" value="18"></div><span class="unit">%</span></div>
-      </div>
-    </details>
     <details class="sec ptStyle" id="secGrid">
           <summary><span class="secIco" aria-hidden="true"><svg class="lucide lucide-grid-3x3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M3 9h18" /><path d="M3 15h18" /><path d="M9 3v18" /><path d="M15 3v18" /></svg></span><span class="secName" data-t="gridSec"></span>
             <span class="tgWrap" id="gridOnWrap">
@@ -1833,10 +1835,6 @@ const BUNDLED_FONTS = [{"family":"IBM Plex Sans","desc":{"weight":"100 700","str
     <div id="fxPop" role="dialog" hidden></div>
 
     <!-- ===== Tab "Cấu hình" ===== -->
-    <div class="globalFontRow ptConfig" id="globalFontRow">
-          <span class="globalFontLbl"><svg class="lucide lucide-type" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16"/><path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2"/><path d="M9 20h6"/></svg><span data-t="projectFontLabel"></span></span>
-          <span id="projectFontComboWrap"></span>
-        </div>
     <details class="sec ptConfig" id="secFont" open>
           <summary><span class="secIco" aria-hidden="true"><svg class="lucide lucide-type" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16" /><path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2" /><path d="M9 20h6" /></svg></span><span class="secName" data-t="fontSec"></span><span class="badge" id="fontBadge"></span></summary>
           <div class="body">
@@ -2028,7 +2026,7 @@ function exportCfg() {
 let W = BASE_W, H = BASE_H;
 const CANVAS_PPI = 254;                      // 1200px trên khung 4.72in của slide gốc
 const PT = CANVAS_PPI / 72;                  // 1pt ≈ 3.53px
-const SYS = 'ui-sans-serif, "Segoe UI", Arial';
+const SYS = '"IBM Plex Sans", ui-sans-serif, "Segoe UI", Arial';
 const cv = document.getElementById('cv');
 const viewCtx = cv.getContext('2d');
 /* Chất lượng thu nhỏ ảnh của canvas PREVIEW (chỉ để xem trên màn hình): 'medium'.
@@ -2526,13 +2524,13 @@ const MODES = {
   camera: {
     short:{ vi:'Camera', en:'Camera' }, cls:'camera', layout:'compare', maxShots:2,
     chipKey:{ vi:'Tên máy', en:'Device name' },
-    defaults:{ fit:'full', mg:1, ly:78, pw:36.5, bannerH:9, infoH:10, infoHLand:10,
+    defaults:{ fit:'full', mg:1, ly:78, pw:36.5, bannerH:9, infoH:10, infoHLand:10, viewMode:'single',
       glassOn:true, glassW:3, glassBottom:9, glassBlur:20, glassTint:15, glassInset:3, glassInsetP:4, frameOn:true, frameStyle:'bottom', autoBanner:true },
     boxes:[
       { title:'Điều kiện đủ sáng', shortLabel:'Đủ sáng', suffix:'camera-sang', tabBg:COND.day, condition:'day',
-        titleFont:'IBMPlexSans-VariableFont_wdth,wght', titleSize:40, titleB:true },
+        titleFont:'IBM Plex Sans', titleSize:40, titleB:true },
       { title:'Điều kiện thiếu sáng', shortLabel:'Thiếu sáng', suffix:'camera-toi', tabBg:COND.night, condition:'night',
-        titleFont:'IBMPlexSans-VariableFont_wdth,wght', titleSize:40, titleB:true }
+        titleFont:'IBM Plex Sans', titleSize:40, titleB:true }
     ],
     presets:[
       { devBg:'#bfe3f5', devFg:'#0d1a24', chipBg:'#e8621f', chipFg:'#ffffff', noteBg:'#5b3df5', noteFg:'#ffffff', devSize:30, exifSize:14, chipSize:20, zoomSize:19 },
@@ -2545,10 +2543,12 @@ const P36_DEFAULTS = { rad:14, pillWp:95, pillHp:100, pillBlur:14, pillTint:45,
   soloOn:false, pillSizeOn:false, pillGlassOn:false, pillGlassChip:true };
 Object.values(MODES).forEach(m => { m.defaults = { ...P36_DEFAULTS, ...m.defaults }; });
 const BASE_STYLE = {
+  font:'IBM Plex Sans',
   devSize:30, devB:false, devI:false, devU:false, devFont:'IBM Plex Sans',
   exifSize:14, exifFont:'IBM Plex Mono',
-  chipSize:24, chipB:false, chipI:false, chipU:false,
-  noteSize:18, noteB:false, noteI:false, noteU:false,
+  chipSize:24, chipB:false, chipI:false, chipU:false, chipFont:'IBM Plex Sans',
+  noteSize:18, noteB:false, noteI:false, noteU:false, noteFont:'IBM Plex Sans',
+  zoomFont:'IBM Plex Sans',
   noteRot:-10, noteDx:-6, noteDy:10
 };
 /* Thông số bố cục lưu RIÊNG cho từng chế độ. */
@@ -2939,7 +2939,7 @@ function applyLang() {
   $('ifpText').placeholder = t('ifpTextPh'); $('ifpText').title = t('ifpTextPh');
   if (typeof syncIfpMeta === 'function') syncIfpMeta();
   if (mode && typeof syncPoolSelUI === 'function' && S().pool) syncPoolSelUI();   // P41: kho ảnh có ở Camera + Pin & Sạc
-  if (!$('status').dataset.live) $('status').textContent = t('stReady');
+  if (!$('status').dataset.live) $('status').textContent = '';
   try { localStorage.setItem('sforum-lang', lang); } catch {}
 }
 const say = (k, vars) => { $('status').dataset.live = '1'; $('status').textContent = t(k, vars); };
@@ -3054,7 +3054,7 @@ document.querySelectorAll('.modeChip[data-vm]').forEach(c => c.onclick = async (
 $('perfHit').onclick = () => startMode(lastPerf);
 document.querySelectorAll('.modeChip[data-pk]').forEach(c => c.onclick = () => startMode(c.dataset.pk));
 function syncCamChips() {
-  const s = sessions.camera, vm = (s && s.layout.viewMode) || 'compare';
+  const s = sessions.camera, vm = (s && s.layout.viewMode) || MODES.camera.defaults.viewMode || 'compare';
   document.querySelectorAll('.modeChip[data-vm]').forEach(c => c.classList.toggle('last', c.dataset.vm === vm));
   document.querySelectorAll('.modeChip[data-pk]').forEach(c => c.classList.toggle('last', c.dataset.pk === lastPerf));
 }
@@ -5692,12 +5692,6 @@ function renderBoxPanel(opts = {}) {
   const M = MODES[mode], b = curBox(), p = pool(), panel = $('boxPanel');
   const keepScroll = $('panelScroll').scrollTop;   // P45: dựng lại thẻ không làm panel nhảy lên đầu
   const POS = posColors(b.tabBg || '#6c6a64');   // sắc độ theo app của ô đang chọn
-  if ($('projectFontComboWrap')) {
-    const curProjFont = S() ? (S().projectFont || '') : '';
-    $('projectFontComboWrap').innerHTML = fontCombo('id="projectFontSelect"', curProjFont);
-    const selEl = $('projectFontSelect');
-    if (selEl) selEl.onchange = e => applyProjectFont(e.target.value);
-  }
   // Đánh giá lẻ: chỉ hiện/nhận 1 ảnh mỗi slide (ảnh dư vẫn giữ trong dữ liệu).
   const maxN = maxShotsNow(), vis = visibleShots(b);
   const soloOn = soloActive();   // P36: "1 thiết bị" — ô device thành "Phiên bản phần mềm", ẩn khối chipset trong thẻ
@@ -5724,7 +5718,7 @@ function renderBoxPanel(opts = {}) {
       <input type="file" id="shotInput" accept="image/*,.heic,.heif" multiple>
     </div>
     ${hasSlides(b) ? `<button id="openSortModal" style="width:100%;margin-top:8px"><svg class="lucide lucide-layout-grid" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>${t('sortAllBtn')}</button>` : ''}
-    <div style="height:10px"></div>
+    ${vis.length ? '<div style="height:10px"></div>' : ''}
     ${vis.map((s, i) => `
       <details class="card pos ${s.flag ? 'warn' : ''}${noText ? ' noBody' : ''}" id="card_${i}">
         <summary class="cardSum">
