@@ -148,6 +148,7 @@ const BUNDLED_FONTS = [{"family":"IBM Plex Sans","desc":{"weight":"100 700","str
   header .right{display:flex;align-items:center;justify-content:flex-end;gap:8px}
   h1{font-size:var(--fs-title3);font-weight:700;margin:0;line-height:1;white-space:nowrap;letter-spacing:var(--ls-title3)}
   h1 .verTag{font-weight:500;color:var(--text-2)}
+  .brandAccent{color:var(--accent)}
   header .spec{font-size:var(--fs-footnote);color:var(--text-2);line-height:1;white-space:nowrap;letter-spacing:var(--ls-footnote)}
   @media (max-width:1100px){header .spec{display:none}}
   .hdrAboutBtn{display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 10px 0 11px;border-radius:var(--r-md);
@@ -1487,7 +1488,7 @@ const BUNDLED_FONTS = [{"family":"IBM Plex Sans","desc":{"weight":"100 700","str
       <span class="aboutVer">Ver 1.0</span>
     </div>
     <div class="aboutRight">
-      <h2 class="aboutName" id="aboutTitle">Image Studio</h2>
+      <h2 class="aboutName" id="aboutTitle">Image <span class="brandAccent">Studio</span></h2>
       <p class="aboutDesc" data-t="aboutDesc"></p>
       <div class="aboutSep" role="separator"></div>
       <div class="aboutCredit">
@@ -1501,7 +1502,7 @@ const BUNDLED_FONTS = [{"family":"IBM Plex Sans","desc":{"weight":"100 700","str
 <header>
   <div class="hdrL">
     <button type="button" class="pickBtn" id="backHome"><svg class="lucide lucide-arrow-left" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></button>
-    <h1 id="aboutBtn" class="hdrAboutBtn" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="aboutModal" data-t-title="aboutTip">Image Studio <span class="verTag">(Ver 1.0)</span><svg class="aboutIco" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></h1>
+    <h1 id="aboutBtn" class="hdrAboutBtn" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="aboutModal" data-t-title="aboutTip"><span>Image <span class="brandAccent">Studio</span></span> <span class="verTag">(Ver 1.0)</span><svg class="aboutIco" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></h1>
     <span class="spec" id="specTxt">1200 × 800 · 240 PPI · ≤ 500 KB</span>
   </div>
   <div class="hdrR right">
